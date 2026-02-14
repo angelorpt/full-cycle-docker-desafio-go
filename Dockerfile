@@ -4,11 +4,14 @@ WORKDIR /app
 
 COPY ./hello-world.go .
 
-RUN go build -o hello-world hello-world.go
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+    go build -a -installsuffix cgo \
+    -ldflags="-w -s" \
+    -o hello-world hello-world.go
 
 ENTRYPOINT [ "./hello-world" ]
 
-FROM alpine:latest AS runner
+FROM scratch AS runner
 
 WORKDIR /app
 
